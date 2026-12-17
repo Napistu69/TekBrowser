@@ -51,10 +51,10 @@ Captured from the real app (TekBrowser 0.1.0) on a Linux test machine, so the pa
 TekBrowser shows pages with **Microsoft Edge WebView2**, which is already part of Windows 11 and of up-to-date Windows 10. If it is missing, the installer offers to fetch it from Microsoft. The portable copy needs it to be there already.
 
 Download either:
-- **Installer**: `TekBrowser_0.1.0_x64-setup.exe` (installs for you only, no admin needed; later versions update in place without breaking shortcuts), or
-- **Portable zip**: `TekBrowser-0.1.0-windows-portable.zip` (no install: unzip and run `TekBrowser.exe`; your data stays in the same folder).
+- **Installer**: `TekBrowser_0.1.1_x64-setup.exe` (installs for you only, no admin needed; later versions update in place without breaking shortcuts), or
+- **Portable zip**: `TekBrowser-0.1.1-windows-portable.zip` (no install: unzip and run `TekBrowser.exe`; your data stays in the same folder).
 
-Check the download against `TekBrowser-0.1.0-SHA256SUMS.txt`.
+Check the download against `TekBrowser-0.1.1-SHA256SUMS.txt`.
 
 ## Use
 

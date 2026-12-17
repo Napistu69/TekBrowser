@@ -11,7 +11,7 @@ export function AboutModal({ info, onOpen, onClose }: { info: AppInfo | null; on
       <div className="about">
         <img src="/icon.png" alt="" className="about-icon" />
         <div className="brand brand-lg"><span className="tek">Tek</span><span className="browser">Browser</span></div>
-        <span className="muted">Version {info?.version ?? "0.1.0"}</span>
+        <span className="muted">Version {info?.version ?? "0.1.1"}</span>
         <p>A small web browser that does no tracking of its own. Bookmarks, history and cookies stay on this PC. Known trackers are blocked before they load.</p>
         <p>No account, no sync, no telemetry, no update check. TekBrowser only connects to the sites you open and the things those sites load.</p>
         <p className="small muted">Pages are shown by Microsoft's WebView2 component, which is part of Windows. The tracker list ({info?.trackerCount ?? "—"} hosts) was written for TekBrowser and is MIT licensed.</p>

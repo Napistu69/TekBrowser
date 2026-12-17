@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-17
+- README now shows real screenshots of the app (the start page in Ember and in Jungle, Settings, and a blocked tracker). The portable zip carries the new README and changelog.
+- GitHub now builds and tests TekBrowser on Windows and Linux for every change. That check never publishes anything.
+- The program itself works the same as 0.1.0.
+
 ## 0.1.0 — 2026-12-16
 
 First version, released on GitHub on Dec 16, 2026.
