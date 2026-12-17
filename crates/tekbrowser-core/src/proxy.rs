@@ -3,8 +3,10 @@
 //! Secure pages (https) ask the proxy for a tunnel with CONNECT host:port; plain pages (http) send the
 //! whole address. Either way the proxy sees the host name before anything leaves the PC, so a host on
 //! the tracker list is refused right there: no DNS lookup, no connection, nothing sent. With blocking
-//! turned off the proxy just passes everything through. It never reads inside secure connections and
-//! never logs or saves what you visit.
+//! turned off the proxy passes sites through, but Microsoft's own background service addresses (used by
+//! the built-in Windows page engine for settings, experiments and updates) are always refused, because
+//! they are never sites you opened. It never reads inside secure connections and never logs or saves
+//! what you visit.
 
 use crate::blocklist::Blocklist;
 use std::io::{self, Read, Write};
@@ -18,8 +20,56 @@ const MAX_HEAD: usize = 64 * 1024;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
 const HEAD_TIMEOUT: Duration = Duration::from_secs(30);
 
-/// Called for every request with the host and whether it was blocked.
-pub type DecisionHook = Arc<dyn Fn(&str, bool) + Send + Sync>;
+/// What the proxy did with one request.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Decision {
+    /// Passed through to the site.
+    Allow,
+    /// Refused: on the tracker list and blocking is on.
+    Tracker,
+    /// Refused: a Microsoft background service address. Always refused, even with blocking off.
+    Service,
+}
+
+impl Decision {
+    pub fn blocked(self) -> bool {
+        self != Decision::Allow
+    }
+}
+
+/// Called for every request with the host and what was done. The blocked count already includes
+/// this request when the hook runs, so a screen refresh from the hook shows the right number.
+pub type DecisionHook = Arc<dyn Fn(&str, Decision) + Send + Sync>;
+
+/// Background service addresses of Microsoft's WebView2 page engine (the Edge engine inside Windows).
+/// It calls these by itself, for remote settings and experiments, component updates, SmartScreen
+/// and usage reports, before or without any page you opened. A host here also covers every
+/// sub-address under it. Ordinary sites such as microsoft.com, bing.com or msn.com are not here.
+pub const MICROSOFT_BACKGROUND: &str = "config.edge.skype.com
+edge.microsoft.com
+msedge.api.cdp.microsoft.com
+edge.activity.windows.com
+edge-enterprise.activity.windows.com
+api.edgeoffer.microsoft.com
+edgeassetservice.azureedge.net
+edgeservices.bing.com
+smartscreen.microsoft.com
+smartscreen-prod.microsoft.com
+events.data.microsoft.com
+events.data.msn.com
+dl.delivery.mp.microsoft.com
+ecs.office.com
+";
+
+fn decide(host: &str, trackers: &Blocklist, service: &Blocklist, blocking: bool) -> Decision {
+    if service.is_blocked(host) {
+        Decision::Service
+    } else if blocking && trackers.is_blocked(host) {
+        Decision::Tracker
+    } else {
+        Decision::Allow
+    }
+}
 
 #[derive(Clone)]
 pub struct Proxy {
@@ -48,14 +98,14 @@ pub fn start(list: Blocklist, blocking: bool, hook: Option<DecisionHook>) -> io:
     let listener = TcpListener::bind(("127.0.0.1", 0))?;
     let port = listener.local_addr()?.port();
     let proxy = Proxy { port, enabled: Arc::new(AtomicBool::new(blocking)), blocked: Arc::new(AtomicU64::new(0)) };
-    let list = Arc::new(list);
+    let list = Arc::new((list, Blocklist::parse(MICROSOFT_BACKGROUND)));
     let p = proxy.clone();
     thread::Builder::new().name("tekbrowser-proxy".into()).spawn(move || {
         for conn in listener.incoming() {
             let Ok(conn) = conn else { continue };
             let (list, p, hook) = (list.clone(), p.clone(), hook.clone());
             let _ = thread::Builder::new().name("tekbrowser-proxy-conn".into()).spawn(move || {
-                let _ = handle(conn, &list, &p, hook.as_ref());
+                let _ = handle(conn, &list.0, &list.1, &p, hook.as_ref());
             });
         }
     })?;
@@ -69,7 +119,7 @@ enum Request {
     Plain { host: String, port: u16, head: Vec<u8> },
 }
 
-fn handle(mut client: TcpStream, list: &Blocklist, p: &Proxy, hook: Option<&DecisionHook>) -> io::Result<()> {
+fn handle(mut client: TcpStream, list: &Blocklist, service: &Blocklist, p: &Proxy, hook: Option<&DecisionHook>) -> io::Result<()> {
     client.set_read_timeout(Some(HEAD_TIMEOUT))?;
     let (head, rest) = read_head(&mut client)?;
     let req = match parse_request(&head) {
@@ -77,13 +127,18 @@ fn handle(mut client: TcpStream, list: &Blocklist, p: &Proxy, hook: Option<&Deci
         Err(msg) => return respond(&mut client, "400 Bad Request", msg),
     };
     let host = match &req { Request::Tunnel { host, .. } | Request::Plain { host, .. } => host.clone() };
-    let block = p.blocking() && list.is_blocked(&host);
-    if let Some(h) = hook {
-        h(&host, block);
-    }
-    if block {
+    let decision = decide(&host, list, service, p.blocking());
+    // Count first, then tell the screen, so the shield never shows one too few.
+    if decision.blocked() {
         p.blocked.fetch_add(1, Ordering::SeqCst);
-        return respond(&mut client, "403 Forbidden", "Blocked by TekBrowser: this host is on the tracker list.");
+    }
+    if let Some(h) = hook {
+        h(&host, decision);
+    }
+    match decision {
+        Decision::Tracker => return respond(&mut client, "403 Forbidden", "Blocked by TekBrowser: this host is on the tracker list."),
+        Decision::Service => return respond(&mut client, "403 Forbidden", "Blocked by TekBrowser: Microsoft background service, not a site you opened."),
+        Decision::Allow => {}
     }
     let (host, port) = match &req { Request::Tunnel { host, port } | Request::Plain { host, port, .. } => (host.clone(), *port) };
     let mut upstream = match connect(&host, port) {
@@ -291,7 +346,47 @@ mod tests {
     fn logged() -> (DecisionHook, Arc<Mutex<Vec<(String, bool)>>>) {
         let log = Arc::new(Mutex::new(Vec::new()));
         let l = log.clone();
-        (Arc::new(move |h: &str, b: bool| l.lock().unwrap().push((h.to_string(), b))), log)
+        (Arc::new(move |h: &str, d: Decision| l.lock().unwrap().push((h.to_string(), d.blocked()))), log)
+    }
+
+    #[test]
+    fn microsoft_background_hosts_are_refused_even_with_blocking_off() {
+        let (hook, log) = logged();
+        let p = start(Blocklist::parse(""), false, Some(hook)).unwrap();
+        for host in ["config.edge.skype.com", "edge.microsoft.com", "msedge.api.cdp.microsoft.com", "nav.smartscreen.microsoft.com", "self.events.data.microsoft.com", "browser.events.data.msn.com"] {
+            let reply = tunnel_get(&p, &format!("{host}:443"));
+            assert!(reply.starts_with("HTTP/1.1 403"), "{host}: {reply}");
+            assert!(reply.contains("Microsoft background service"), "{host}: {reply}");
+        }
+        let reply = ask(&p, "GET http://edge.microsoft.com/componentupdater/api/v1/update HTTP/1.1\r\nHost: edge.microsoft.com\r\n\r\n");
+        assert!(reply.starts_with("HTTP/1.1 403"), "{reply}");
+        assert_eq!(p.blocked_count(), 7);
+        assert!(log.lock().unwrap().iter().all(|(_, b)| *b));
+    }
+
+    #[test]
+    fn sites_people_visit_are_not_treated_as_microsoft_background() {
+        let service = Blocklist::parse(MICROSOFT_BACKGROUND);
+        let none = Blocklist::parse("");
+        for host in ["microsoft.com", "www.microsoft.com", "learn.microsoft.com", "bing.com", "www.bing.com", "msn.com", "www.msn.com", "skype.com", "www.skype.com", "outlook.office.com", "github.com"] {
+            assert_eq!(decide(host, &none, &service, false), Decision::Allow, "{host}");
+        }
+    }
+
+    #[test]
+    fn blocked_count_is_raised_before_the_screen_is_told() {
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let cell: Arc<std::sync::OnceLock<Proxy>> = Arc::new(std::sync::OnceLock::new());
+        let (s, c) = (seen.clone(), cell.clone());
+        let hook: DecisionHook = Arc::new(move |_h: &str, d: Decision| {
+            let count = c.get().map(|p| p.blocked_count()).unwrap_or(u64::MAX);
+            s.lock().unwrap().push((d, count));
+        });
+        let p = start(Blocklist::parse("localhost"), true, Some(hook)).unwrap();
+        cell.set(p.clone()).ok().unwrap();
+        let _ = tunnel_get(&p, "localhost:443");
+        let _ = tunnel_get(&p, "config.edge.skype.com:443");
+        assert_eq!(seen.lock().unwrap().as_slice(), &[(Decision::Tracker, 1), (Decision::Service, 2)]);
     }
 
     #[test]

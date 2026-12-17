@@ -137,11 +137,12 @@ pub fn allowed_navigation(url: &Url) -> bool {
 }
 
 /// The command-line switches given to the WebView2 page engine on Windows. These replace Tauri's
-/// defaults, so its three privacy switches are kept and two more are added:
+/// defaults, so its three privacy switches are kept and more are added:
 /// SmartScreen off (it would send every address to Microsoft), no hyperlink-auditing pings, no
-/// reliability reports, and every request goes through TekBrowser's blocking proxy.
+/// reliability reports, no background networking or component updates, and every request goes
+/// through TekBrowser's blocking proxy (which also refuses Microsoft's background addresses).
 pub fn browser_args(proxy_url: &str) -> String {
-    format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --no-pings --disable-domain-reliability --proxy-server={proxy_url}")
+    format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --no-pings --disable-domain-reliability --disable-background-networking --disable-component-update --proxy-server={proxy_url}")
 }
 
 fn base_builder(st: &AppState, label: &str, url: WebviewUrl) -> WebviewBuilder<tauri::Wry> {
@@ -646,11 +647,16 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let tracker_count = list.len();
     let log = std::env::var("TEKBROWSER_LOG_PROXY").map(|v| v == "1").unwrap_or(false);
     let handle = app.handle().clone();
-    let hook: proxy::DecisionHook = std::sync::Arc::new(move |host: &str, blocked: bool| {
+    let hook: proxy::DecisionHook = std::sync::Arc::new(move |host: &str, d: proxy::Decision| {
         if log {
-            eprintln!("tekbrowser-proxy {} {host}", if blocked { "BLOCK" } else { "ALLOW" });
+            let word = match d {
+                proxy::Decision::Allow => "ALLOW",
+                proxy::Decision::Tracker => "BLOCK",
+                proxy::Decision::Service => "BLOCK-MS",
+            };
+            eprintln!("tekbrowser-proxy {word} {host}");
         }
-        if blocked {
+        if d.blocked() && handle.try_state::<AppState>().is_some() {
             emit_tabs(&handle);
         }
     });

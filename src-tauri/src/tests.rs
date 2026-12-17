@@ -21,7 +21,7 @@ fn tabs_cannot_open_files_or_other_programs() {
 #[test]
 fn page_engine_switches_keep_privacy_defaults_and_use_the_proxy() {
     let a = browser_args("http://127.0.0.1:5555");
-    for want in ["msSmartScreenProtection", "msWebOOUI", "msPdfOOUI", "--no-pings", "--disable-domain-reliability", "--proxy-server=http://127.0.0.1:5555"] {
+    for want in ["msSmartScreenProtection", "msWebOOUI", "msPdfOOUI", "--no-pings", "--disable-domain-reliability", "--disable-background-networking", "--disable-component-update", "--proxy-server=http://127.0.0.1:5555"] {
         assert!(a.contains(want), "{want} missing from {a}");
     }
 }
