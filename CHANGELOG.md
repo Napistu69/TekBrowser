@@ -2,7 +2,7 @@
 
 ## 0.1.0 — 2026-12-16
 
-First version (not yet released).
+First version, released on GitHub on Dec 16, 2026.
 
 - Tabs, an address bar that also searches (DuckDuckGo by default; Startpage, Mojeek or Brave Search in Settings), back, forward, reload and home.
 - Built-in start page that loads nothing from the internet.

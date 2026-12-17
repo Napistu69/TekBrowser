@@ -1,0 +1,85 @@
+name: ci
+
+# Builds and tests TekBrowser on every push and pull request. It never publishes a release:
+# releases are made by hand after the check on a real Windows PC. The Windows build is kept
+# only as a downloadable artifact on the run page.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows (tests + installer build)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+      - name: Frontend type check, tests and build
+        run: |
+          npx tsc --noEmit
+          npm test
+          npm run build
+      - name: License audit (fails on GPL/AGPL/LGPL/SSPL, unknown, or a shipped licence outside the allow-list)
+        run: python scripts/license_audit.py
+      - name: Privacy check (no hidden web addresses, no network calls in the frame, no updater)
+        run: python scripts/privacy_check.py
+      - name: Rust tests (core + app)
+        run: cargo test --workspace --locked
+      - name: Build installer
+        run: npx tauri build --bundles nsis
+      - name: Version matches and the files exist
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json | ConvertFrom-Json).version
+          $conf = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
+          if ($v -ne $conf) { throw "package.json $v and tauri.conf.json $conf differ" }
+          if ("$env:GITHUB_REF_TYPE" -eq "tag" -and "$env:GITHUB_REF_NAME" -ne "v$v") { throw "Tag $env:GITHUB_REF_NAME does not match version $v" }
+          $exe = Get-ChildItem target/release -Filter *.exe | Where-Object { $_.BaseName -ieq 'tekbrowser' } | Select-Object -First 1
+          if (-not $exe) { throw "TekBrowser.exe not built" }
+          $setup = Get-ChildItem target/release/bundle/nsis -Filter *-setup.exe | Select-Object -First 1
+          if (-not $setup) { throw "NSIS installer not found" }
+          New-Item -ItemType Directory release | Out-Null
+          Copy-Item $setup.FullName "release/TekBrowser_${v}_x64-setup.exe"
+          Copy-Item $exe.FullName "release/TekBrowser.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tekbrowser-windows
+          path: release/*
+          retention-days: 14
+
+  linux:
+    name: Linux build check
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux packages (WebKitGTK for the app)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: python3 scripts/privacy_check.py
+      - run: cargo test --workspace --locked
