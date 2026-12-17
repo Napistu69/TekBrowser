@@ -1,0 +1,186 @@
+# TekBrowser tracker list
+# Source: written for TekBrowser by the TekTribe Ecosystem (not copied from any other list).
+# Licence: MIT, same as TekBrowser (see LICENSE).
+# Format: one host per line. A host blocks itself and every host under it.
+# Picked to block tracking and ad-tracking hosts without breaking the sites people visit:
+# whole company sites (google.com, facebook.com, ...) are never listed, only their tracking hosts.
+
+# Google analytics and ad tracking
+google-analytics.com
+analytics.google.com
+ssl.google-analytics.com
+googletagmanager.com
+googletagservices.com
+doubleclick.net
+googlesyndication.com
+googleadservices.com
+adservice.google.com
+app-measurement.com
+googleoptimize.com
+
+# Meta (Facebook, Instagram)
+connect.facebook.net
+pixel.facebook.com
+an.facebook.com
+
+# Microsoft
+bat.bing.com
+clarity.ms
+
+# Amazon ads
+amazon-adsystem.com
+
+# X / Twitter
+analytics.twitter.com
+static.ads-twitter.com
+ads-api.twitter.com
+
+# LinkedIn
+px.ads.linkedin.com
+snap.licdn.com
+
+# TikTok
+analytics.tiktok.com
+analytics-sg.tiktok.com
+
+# Pinterest, Snapchat, Reddit, Quora
+ct.pinterest.com
+tr.snapchat.com
+sc-static.net
+alb.reddit.com
+q.quora.com
+
+# Yahoo
+analytics.yahoo.com
+sp.analytics.yahoo.com
+ads.yahoo.com
+
+# Yandex, Mail.ru, Baidu
+mc.yandex.ru
+mc.yandex.com
+top-fwz1.mail.ru
+hm.baidu.com
+
+# Adobe
+omtrdc.net
+demdex.net
+2o7.net
+everesttech.net
+
+# Session recording and heatmaps
+static.hotjar.com
+script.hotjar.com
+vars.hotjar.com
+in.hotjar.com
+hotjar.io
+mouseflow.com
+edge.fullstory.com
+rs.fullstory.com
+script.crazyegg.com
+luckyorange.com
+luckyorange.net
+inspectlet.com
+rec.smartlook.com
+web-sdk.smartlook.com
+cdn.logrocket.io
+lr-ingest.io
+lr-ingest.com
+
+# Product and marketing analytics
+cdn.segment.com
+api.segment.io
+api.mixpanel.com
+api-js.mixpanel.com
+cdn.mxpnl.com
+api.amplitude.com
+api2.amplitude.com
+cdn.amplitude.com
+heapanalytics.com
+kissmetrics.io
+logx.optimizely.com
+c.statcounter.com
+histats.com
+static.getclicky.com
+in.getclicky.com
+data.pendo.io
+track.hubspot.com
+js.hs-analytics.net
+js.hsadspixel.net
+munchkin.marketo.net
+pi.pardot.com
+quantserve.com
+quantcount.com
+scorecardresearch.com
+static.chartbeat.com
+ping.chartbeat.net
+imrworldwide.com
+gemius.pl
+effectivemeasure.net
+cxense.com
+permutive.com
+permutive.app
+p1.parsely.com
+tns-counter.ru
+
+# Error and performance beacons that report on visitors
+bam.nr-data.net
+js-agent.newrelic.com
+ingest.sentry.io
+sessions.bugsnag.com
+notify.bugsnag.com
+browser-intake-datadoghq.com
+
+# Fingerprinting
+fpjs.io
+fpcdn.io
+
+# Ad exchanges and data brokers
+criteo.com
+criteo.net
+taboola.com
+outbrain.com
+adnxs.com
+rubiconproject.com
+pubmatic.com
+openx.net
+casalemedia.com
+indexww.com
+adsrvr.org
+bidswitch.net
+smartadserver.com
+teads.tv
+yieldmo.com
+sharethrough.com
+33across.com
+lijit.com
+sovrn.com
+contextweb.com
+spotxchange.com
+moatads.com
+adsafeprotected.com
+doubleverify.com
+serving-sys.com
+zemanta.com
+mathtag.com
+bluekai.com
+krxd.net
+exelator.com
+agkn.com
+rlcdn.com
+tapad.com
+adform.net
+tremorhub.com
+advertising.com
+bounceexchange.com
+liadm.com
+id5-sync.com
+crwdcntrl.net
+adroll.com
+steelhousemedia.com
+appsflyer.com
+kochava.com
+adriver.ru
+
+# Share widgets that track
+addthis.com
+sharethis.com

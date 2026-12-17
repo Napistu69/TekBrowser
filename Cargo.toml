@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["crates/tekbrowser-core", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Napištu / TekTribe Ecosystem"]
+repository = "https://github.com/Napistu69/TekBrowser"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
+
+# Small debug builds: no debug info keeps the test build modest on disk.
+[profile.dev]
+debug = false
+
+[patch.crates-io]
+option-ext = { path = "patches/option-ext" }

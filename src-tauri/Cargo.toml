@@ -1,0 +1,30 @@
+[package]
+name = "tekbrowser"
+description = "TekBrowser: a lightweight web browser for Windows that does no tracking of its own"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+default-run = "tekbrowser-app"
+
+[lib]
+name = "tekbrowser_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "tekbrowser-app"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tekbrowser-core = { path = "../crates/tekbrowser-core" }
+# "unstable" turns on Tauri's multi-webview support: the browser frame plus one page view per tab.
+tauri = { version = "2", features = ["unstable"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Graphics_Dwm", "Win32_Foundation"] }

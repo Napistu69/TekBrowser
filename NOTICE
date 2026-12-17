@@ -1,0 +1,39 @@
+TekBrowser
+Copyright (c) 2026 Napištu / TekTribe Ecosystem
+https://github.com/Napistu69/TekBrowser
+https://overseer.ae
+
+Licensed under the MIT License. See LICENSE.
+
+This product includes software developed by third parties. Their licences and
+copyright notices are listed in THIRD_PARTY_NOTICES.md.
+
+Page engine
+-----------
+TekBrowser does not ship a browser engine. On Windows it uses Microsoft Edge
+WebView2, the page engine that is part of Windows 11 and up-to-date Windows 10,
+through Tauri. WebView2 is Microsoft's own component and is not part of
+TekBrowser's download; the installer only offers Microsoft's WebView2 setup if
+it is missing. TekBrowser switches off WebView2's SmartScreen address checks.
+
+Tracker list
+------------
+blocklist/tekbrowser-trackers.txt was written for TekBrowser by the TekTribe
+Ecosystem and is MIT licensed with the rest of TekBrowser. It is not copied from
+EasyList, EasyPrivacy, AdGuard, Disconnect, DuckDuckGo or any other list.
+
+Main parts
+----------
+- Tauri 2 (window and page views, through wry, tao and webview2-com): MIT OR Apache-2.0. https://tauri.app
+- windows-sys (Win32: window border): MIT OR Apache-2.0.
+- serde, serde_json: MIT OR Apache-2.0.
+- React 19: MIT. Lucide icons (lucide-react): ISC. https://lucide.dev
+
+No MPL-2.0 code ships in the app
+--------------------------------
+TekBrowser itself contains no MPL, GPL, AGPL, LGPL or SSPL code. option-ext
+(MPL-2.0, pulled in by Tauri) is replaced by an MIT version in patches/option-ext
+(the same one TekWave and TekStream use). A few MPL-2.0 crates (cssparser,
+selectors and friends) run only while compiling, when Tauri processes the
+window's HTML; they are not compiled into the app. lightningcss (MPL-2.0) is
+used only by the build tool (Vite). scripts/license_audit.py checks this.

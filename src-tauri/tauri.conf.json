@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TekBrowser",
+  "mainBinaryName": "TekBrowser",
+  "version": "0.1.0",
+  "identifier": "ae.overseer.tekbrowser",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src ipc: http://ipc.localhost; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "category": "Utility",
+    "shortDescription": "Lightweight web browser that does not track you",
+    "longDescription": "TekBrowser is a small web browser for Windows with tabs, bookmarks, history and downloads that stay on your PC. It blocks known trackers, has no account, no sync, no telemetry and no update check. It shows pages with the WebView2 component built into Windows. MIT licensed.",
+    "copyright": "MIT License, 2026 Napištu / TekTribe Ecosystem",
+    "publisher": "TekTribe",
+    "homepage": "https://overseer.ae",
+    "licenseFile": "../LICENSE",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico"
+      }
+    }
+  }
+}
