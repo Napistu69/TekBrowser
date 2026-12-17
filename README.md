@@ -7,6 +7,16 @@ TekBrowser is a small browser for the TekTribe. It has tabs, bookmarks, history 
 - GitHub: https://github.com/Napistu69/TekBrowser
 - TekTribe: https://overseer.ae
 
+## Screenshots
+
+Captured from the real app (TekBrowser 0.1.0) on a Linux test machine, so the page engine there is WebKitGTK; on Windows it is Microsoft's built-in one, and the look is the same.
+
+| Start page, Ember | Start page, Jungle |
+|---|---|
+| ![TekBrowser start page in the Ember theme](docs/shots/start-ember.png) | ![TekBrowser start page in the Jungle theme](docs/shots/start-jungle.png) |
+| **Settings** | **A tracker blocked** (the shield shows 1) |
+| ![TekBrowser Settings](docs/shots/settings.png) | ![A test page where Google Analytics is blocked and an ordinary icon loads](docs/shots/tracker-blocked.png) |
+
 ## What it does
 
 - **Tabs.** Open as many as you like. A new tab shows TekBrowser's own start page, which loads nothing from the internet.
